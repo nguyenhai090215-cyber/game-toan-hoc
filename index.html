@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Game Ôn Tập Toán Lớp 5</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background-color: #f0f4f8;
+            color: #334155;
+            touch-action: manipulation;
+        }
+        .math-card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+        .btn-choice {
+            transition: all 0.2s;
+            border: 2px solid #e2e8f0;
+        }
+        .btn-choice:hover {
+            border-color: #94a3b8;
+            background-color: #f8fafc;
+        }
+        .btn-choice.correct {
+            background-color: #dcfce7 !important;
+            border-color: #22c55e !important;
+            color: #166534;
+        }
+        .btn-choice.wrong {
+            background-color: #fee2e2 !important;
+            border-color: #ef4444 !important;
+            color: #991b1b;
+        }
+        .progress-bar {
+            height: 12px;
+            background-color: #e2e8f0;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4ade80, #2dd4bf);
+            transition: width 0.5s ease;
+        }
+        input[type="text"] {
+            border: 2px solid #cbd5e1;
+            border-radius: 12px;
+            padding: 12px;
+            width: 100%;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        input[type="text"]:focus {
+            border-color: #6366f1;
+        }
+        .feedback-pop {
+            animation: pop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        @keyframes pop {
+            0% { transform: scale(0.8); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+    <div id="app" class="max-w-2xl mx-auto">
+        <!-- Start Screen -->
+        <div id="start-screen" class="math-card p-8 text-center space-y-6">
+            <h1 class="text-3xl font-bold text-indigo-600">Thử Thách Toán Học Lớp 5</h1>
+            <p class="text-lg">Chào mừng con đến với trò chơi ôn tập cuối năm! Con đã sẵn sàng chinh phục 10 bộ đề chưa?</p>
+            <div class="grid grid-cols-2 gap-4">
+                <div class="p-4 bg-blue-50 rounded-xl">
+                    <span class="block text-2xl font-bold text-blue-600">10</span>
+                    <span class="text-sm">Bộ đề ôn tập</span>
+                </div>
+                <div class="p-4 bg-green-50 rounded-xl">
+                    <span class="block text-2xl font-bold text-green-600">Toàn diện</span>
+                    <span class="text-sm">Kiến thức lớp 5</span>
+                </div>
+            </div>
+            <button onclick="startGame()" class="w-full bg-indigo-500 hover:bg-indigo-600 text-white font-bold py-4 rounded-2xl text-xl shadow-lg transform transition active:scale-95">
+                BẮT ĐẦU NGAY
+            </button>
+        </div>
+
+        <!-- Game Screen -->
+        <div id="game-screen" class="hidden space-y-6">
+            <div class="flex justify-between items-center bg-white p-4 rounded-2xl shadow-sm">
+                <div>
+                    <span id="current-de" class="text-sm font-bold text-indigo-500 block uppercase tracking-wider">ĐỀ SỐ 1</span>
+                    <span class="text-xs text-slate-400">Câu <span id="q-index">1</span>/<span id="q-total">10</span></span>
+                </div>
+                <div class="text-right">
+                    <span class="text-xs text-slate-400 block">Điểm số</span>
+                    <span id="score" class="text-xl font-bold text-orange-500">0</span>
+                </div>
+            </div>
+
+            <div class="progress-bar">
+                <div id="progress-fill" class="progress-fill" style="width: 0%"></div>
+            </div>
+
+            <div class="math-card p-6 md:p-8 min-h-[300px] flex flex-col">
+                <div id="question-text" class="text-lg md:text-xl font-semibold mb-6 leading-relaxed">
+                    Đang tải câu hỏi...
+                </div>
+
+                <div id="options-container" class="space-y-3 flex-grow">
+                    <!-- Options or Input will be injected here -->
+                </div>
+
+                <div id="feedback-container" class="hidden mt-6 p-4 rounded-xl feedback-pop">
+                    <div id="feedback-msg" class="font-bold text-lg mb-1"></div>
+                    <div id="feedback-answer" class="text-sm opacity-90"></div>
+                </div>
+
+                <button id="next-btn" class="hidden mt-6 w-full bg-slate-800 text-white font-bold py-4 rounded-xl hover:bg-slate-700 transition">
+                    TIẾP TỤC
+                </button>
+                <button id="submit-input-btn" class="hidden mt-6 w-full bg-indigo-500 text-white font-bold py-4 rounded-xl hover:bg-indigo-600 transition">
+                    KIỂM TRA ĐÁP ÁN
+                </button>
+            </div>
+        </div>
+
+        <!-- End Screen -->
+        <div id="end-screen" class="hidden math-card p-8 text-center space-y-6">
+            <div class="text-6xl">🎉</div>
+            <h1 class="text-3xl font-bold text-indigo-600">Chúc mừng con!</h1>
+            <p class="text-lg">Con đã hoàn thành tất cả các bài tập ôn tập.</p>
+            <div class="bg-indigo-50 p-6 rounded-2xl">
+                <span class="text-slate-500 block mb-1">Tổng điểm của con là</span>
+                <span id="final-score" class="text-5xl font-bold text-indigo-600">0</span>
+            </div>
+            <button onclick="location.reload()" class="w-full bg-slate-100 text-slate-700 font-bold py-4 rounded-2xl hover:bg-slate-200 transition">
+                LÀM LẠI TỪ ĐẦU
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Database of 10 Sets of Questions
+        const questionBank = [
+            // DE 1
+            { de: 1, type: 'choice', q: 'Phân số nào lớn nhất trong các phân số sau: 3/4; 5/6; 7/8; 1/2?', options: ['3/4', '5/6', '7/8', '1/2'], answer: '7/8' },
+            { de: 1, type: 'input', q: 'Tìm số tiếp theo của dãy: 1; 4; 9; 16; 25; ...', answer: '36' },
+            { de: 1, type: 'input', q: 'Một hình hộp chữ nhật có thể tích 120 cm³, chiều dài 6 cm, chiều cao 5 cm. Chiều rộng là bao nhiêu cm?', answer: '4' },
+            { de: 1, type: 'input', q: 'Đổi đơn vị: 2,5 tấn = ... kg', answer: '2500' },
+            { de: 1, type: 'input', q: 'Đổi đơn vị: 15 m² = ... dm²', answer: '1500' },
+            { de: 1, type: 'input', q: 'Tính: 45,6 + 12,34', answer: '57,94' },
+            { de: 1, type: 'input', q: 'Tính: 100 - 23,45', answer: '76,55' },
+            { de: 1, type: 'input', q: 'Tính: 12,5 × 0,8', answer: '10' },
+            { de: 1, type: 'input', q: 'Tính: 75 : 2,5', answer: '30' },
+            { de: 1, type: 'input', q: 'Một ô tô đi từ A đến B với vận tốc 50 km/giờ trong 2 giờ 15 phút. Tính quãng đường AB (km).', answer: '112,5' },
+            { de: 1, type: 'input', q: 'Tính nhanh: 12,5 × 6,75 + 12,5 × 3,25', answer: '125' },
+
+            // DE 2
+            { de: 2, type: 'input', q: 'Đổi đơn vị: 1,2 m³ bằng bao nhiêu lít?', answer: '1200' },
+            { de: 2, type: 'input', q: '25% của một số là 50. Số đó là bao nhiêu?', answer: '200' },
+            { de: 2, type: 'input', q: 'Từ 7 giờ 15 phút đến 8 giờ 5 phút là bao nhiêu phút?', answer: '50' },
+            { de: 2, type: 'input', q: 'Hai xe đi ngược chiều, xe A vận tốc 40 km/h, xe B vận tốc 50 km/h. Sau mỗi giờ cả hai xe đi được quãng đường dài bao nhiêu km?', answer: '90' },
+            { de: 2, type: 'input', q: 'Thể tích bể cá hình lập phương có cạnh 0,5 m là bao nhiêu m³?', answer: '0,125' },
+            { de: 2, type: 'input', q: 'Đổi đơn vị: 3 m³ 5 dm³ = ... m³', answer: '3,005' },
+            { de: 2, type: 'input', q: '1,5 giờ = ... phút', answer: '90' },
+            { de: 2, type: 'input', q: 'Tính: 2 giờ 30 phút + 1 giờ 45 phút (đáp án dạng: X giờ Y phút)', answer: '4 giờ 15 phút' },
+            { de: 2, type: 'input', q: 'Tính: 4 phút 20 giây × 3 (đáp án dạng: X phút)', answer: '13 phút' },
+            { de: 2, type: 'input', q: 'Xe máy đi từ A lúc 8h (v=30km/h). Lúc 9h ô tô đuổi theo (v=45km/h). Ô tô đuổi kịp lúc mấy giờ?', answer: '11' },
+
+            // DE 3
+            { de: 3, type: 'choice', q: 'Trong số 12,345, chữ số 4 có giá trị là bao nhiêu?', options: ['4/10', '4/100', '4/1000', '4'], answer: '4/100' },
+            { de: 3, type: 'input', q: 'Tính nhẩm: 3,5 : 0,1', answer: '35' },
+            { de: 3, type: 'input', q: 'Lớp có 40 học sinh, có 12 học sinh giỏi. Tỉ số phần trăm học sinh giỏi là bao nhiêu %?', answer: '30' },
+            { de: 3, type: 'input', q: '0,5 tạ = ... kg', answer: '50' },
+            { de: 3, type: 'input', q: '1,2 km² = ... ha', answer: '120' },
+            { de: 3, type: 'input', q: 'Viết số: "Bốn mươi đơn vị, hai phần mười và năm phần trăm"', answer: '40,25' },
+            { de: 3, type: 'input', q: 'Đọc số 102,05', answer: 'Một trăm linh hai phẩy không năm' },
+            { de: 3, type: 'input', q: '12,5 × 4,6 = ?', answer: '57,5' },
+            { de: 3, type: 'input', q: '28,5 : 1,5 = ?', answer: '19' },
+            { de: 3, type: 'input', q: 'Tìm x: x × 2,5 = 10', answer: '4' },
+            { de: 3, type: 'input', q: 'Tính thuận tiện: 0,25 × 12,3 × 4', answer: '12,3' },
+            { de: 3, type: 'input', q: 'Mảnh đất 20m x 15m. Dùng 30% diện tích làm vườn. Tính diện tích vườn (m²).', answer: '90' },
+
+            // DE 4
+            { de: 4, type: 'choice', q: 'Chữ số 7 trong số 19,075 thuộc hàng nào?', options: ['Hàng phần mười', 'Hàng phần trăm', 'Hàng phần nghìn'], answer: 'Hàng phần trăm' },
+            { de: 4, type: 'choice', q: 'Nếu dời dấu phẩy của số 123,4 sang trái hai chữ số thì số đó thay đổi thế nào?', options: ['Tăng 100 lần', 'Giảm 100 lần', 'Giảm 10 lần'], answer: 'Giảm 100 lần' },
+            { de: 4, type: 'input', q: 'Viết 3/5 dưới dạng tỉ số phần trăm (%)', answer: '60' },
+            { de: 4, type: 'input', q: 'Tìm số dư của phép chia 21,8 : 3,7 nếu thương lấy đến 2 chữ số phần thập phân.', answer: '0,007' },
+            { de: 4, type: 'input', q: '2km 50m = ... km', answer: '2,05' },
+            { de: 4, type: 'input', q: '1 giờ 12 phút = ... giờ', answer: '1,2' },
+            { de: 4, type: 'input', q: '3 tấn 5 kg = ... tấn', answer: '3,005' },
+            { de: 4, type: 'input', q: 'Có 15 lít dầu, mỗi chai 0,75 lít. Chia được bao nhiêu chai?', answer: '20' },
+            { de: 4, type: 'input', q: 'Ô tô đi 120km (v=50km/h). Tính thời gian đi (dạng: X giờ Y phút).', answer: '2 giờ 24 phút' },
+            { de: 4, type: 'input', q: 'Hình thang đáy lớn 40m, bé bằng 1/2 đáy lớn, cao 15m. Cứ 100m² thu 60kg ngô. Tính sản lượng ngô (kg).', answer: '270' },
+
+            // DE 5
+            { de: 5, type: 'input', q: 'Viết số: Năm đơn vị, ba phần trăm, tám phần nghìn', answer: '5,038' },
+            { de: 5, type: 'choice', q: 'Sắp xếp bé đến lớn: 5,42; 5,402; 5,24; 5,042', options: ['5,042; 5,24; 5,402; 5,42', '5,42; 5,402; 5,24; 5,042'], answer: '5,042; 5,24; 5,402; 5,42' },
+            { de: 5, type: 'input', q: 'Diện tích hình tròn có bán kính r = 2 cm là bao nhiêu cm²?', answer: '12,56' },
+            { de: 5, type: 'input', q: 'Lớp 5A có 18 nữ, 12 nam. Tỉ số phần trăm nam so với cả lớp là %?', answer: '40' },
+            { de: 5, type: 'input', q: 'Tìm 2 số biết tổng là 100, hiệu là 20. (Số lớn, số bé)', answer: '60, 40' },
+            { de: 5, type: 'input', q: 'Tính: 15,3 + 2,45 × 3,1', answer: '22,895' },
+            { de: 5, type: 'input', q: 'Tính: (40,5 - 12,3) : 2,5', answer: '11,28' },
+            { de: 5, type: 'input', q: 'Xe máy đi từ 7h đến 8h15. Quãng đường 52,5 km. Tính vận tốc (km/h).', answer: '42' },
+
+            // DE 6
+            { de: 6, type: 'input', q: 'Kim phút quay bao nhiêu vòng từ 8 giờ đến 11 giờ?', answer: '3' },
+            { de: 6, type: 'choice', q: 'Bán kính hình A gấp 2 lần hình B thì diện tích A gấp mấy lần B?', options: ['2 lần', '4 lần', '8 lần'], answer: '4 lần' },
+            { de: 6, type: 'choice', q: 'Lấy 2l dầu từ can 10l bằng can 3l và 7l. Cách nào đúng?', options: ['Đổ đầy 3l, rót vào 7l (2 lần), lần 3 đầy can 7l thì dư 2l ở can 3l', 'Đổ 7l sang 3l là được 2l'], answer: 'Đổ đầy 3l, rót vào 7l (2 lần), lần 3 đầy can 7l thì dư 2l ở can 3l' },
+            { de: 6, type: 'input', q: 'Diện tích hình thoi đường chéo 6cm và 8cm là bao nhiêu cm²?', answer: '24' },
+            { de: 6, type: 'input', q: '5 ngày 12 giờ - 2 ngày 18 giờ = ? (Dạng: X ngày Y giờ)', answer: '2 ngày 18 giờ' },
+            { de: 6, type: 'input', q: 'Đua xe đạp: v1=200m/p, v2=250m/p, vòng dài 1km. Đi ngược chiều sau bao lâu gặp nhau (phút)?', answer: '2,22' },
+            { de: 6, type: 'input', q: 'Cùng chiều xuất phát, sau bao lâu gặp lại ở điểm bắt đầu (phút)?', answer: '20' },
+            { de: 6, type: 'input', q: 'Trường có 800 HS, khá 45%, giỏi 30%. Tổng số HS khá và giỏi là?', answer: '600' },
+            { de: 6, type: 'input', q: 'Tính nhanh: 4,8 : 0,5 + 4,8 × 8', answer: '48' },
+
+            // DE 7
+            { de: 7, type: 'input', q: 'Viết số gồm 3 chục và 5 phần trăm', answer: '30,05' },
+            { de: 7, type: 'input', q: 'Chữ số 9 trong số 12,94 có giá trị là?', answer: '0,9' },
+            { de: 7, type: 'input', q: 'An đi từ 6h45 đến 7h10. Thời gian đi là bao nhiêu phút?', answer: '25' },
+            { de: 7, type: 'input', q: 'Chu vi hình tròn là 12,56 cm. Diện tích là bao nhiêu cm²?', answer: '12,56' },
+            { de: 7, type: 'input', q: 'Biết 25% của một số là 15. Số đó là?', answer: '60' },
+            { de: 7, type: 'input', q: 'Diện tích toàn phần lập phương là 54 cm². Tính thể tích (cm³).', answer: '27' },
+            { de: 7, type: 'input', q: 'Phòng 8m x 6m x 3,5m. Sơn trần và tường trong. Cửa 12m². Diện tích sơn là (m²)?', answer: '134' },
+            { de: 7, type: 'input', q: 'Đi 135km hết 3h. Muốn đến lúc 10h thì phải đi lúc mấy giờ?', answer: '7' },
+            { de: 7, type: 'input', q: 'Tính nhanh: 0,5 × 1,25 × 2 × 8', answer: '10' },
+            { de: 7, type: 'input', q: 'Dời dấu phẩy số thập phân sang phải 1 hàng được số mới lớn hơn số cũ 13,5. Số đó là?', answer: '1,5' },
+
+            // DE 8
+            { de: 8, type: 'choice', q: 'Chữ số 5 trong số 125,4 thuộc hàng nào?', options: ['Hàng chục', 'Hàng đơn vị', 'Hàng phần mười'], answer: 'Hàng đơn vị' },
+            { de: 8, type: 'input', q: '2,05 km = ... m', answer: '2050' },
+            { de: 8, type: 'input', q: 'Giảm giá 10%, món hàng 200.000 đồng nay còn bao nhiêu?', answer: '180000' },
+            { de: 8, type: 'input', q: 'Số tự nhiên x sao cho 2,5 < x < 3,9 là?', answer: '3' },
+            { de: 8, type: 'input', q: 'Tính: 3 giờ 20 phút + 2 giờ 45 phút (Dạng: X giờ Y phút)', answer: '6 giờ 5 phút' },
+            { de: 8, type: 'input', q: 'Tính: 1 giờ 15 phút × 4 (Dạng: X giờ)', answer: '5 giờ' },
+            { de: 8, type: 'input', q: 'Tìm x: x : 1,2 = 5', answer: '6' },
+            { de: 8, type: 'input', q: 'A và B cách nhau 180km. v1=48km/h, v2=42km/h đi ngược chiều. Sau bao lâu gặp nhau (giờ)?', answer: '2' },
+            { de: 8, type: 'input', q: 'Hình vuông cạnh 10cm. Hình thang cao=cạnh vuông, đáy lớn=2 đáy bé. Bé=5cm. Tính S hình thang (cm²).', answer: '75' },
+            { de: 8, type: 'input', q: 'Tính nhanh: 2 giờ 15 phút × 3 + 135 phút × 7 (đổi ra giờ)', answer: '22,5' },
+
+            // DE 9
+            { de: 9, type: 'input', q: '45/100 viết dưới dạng số thập phân là?', answer: '0,45' },
+            { de: 9, type: 'input', q: '2/3 của 18 là?', answer: '12' },
+            { de: 9, type: 'input', q: '3/4 : 1/2 = ? (Phân số tối giản)', answer: '3/2' },
+            { de: 9, type: 'choice', q: 'Số nào chia hết cho cả 2 và 5?', options: ['234', '450', '125', '782'], answer: '450' },
+            { de: 9, type: 'input', q: 'Mặt đồng hồ bán kính 5cm. Diện tích là (cm²)?', answer: '78,5' },
+            { de: 9, type: 'input', q: 'Hình hộp chữ nhật V=60 dm³, S đáy=12 dm². Cao là bao nhiêu dm?', answer: '5' },
+            { de: 9, type: 'input', q: '5 ngày 8 giờ - 2 ngày 12 giờ = ? (Dạng: X ngày Y giờ)', answer: '2 ngày 20 giờ' },
+            { de: 9, type: 'input', q: '15 phút 20 giây : 4 = ? (Dạng: X phút Y giây)', answer: '3 phút 50 giây' },
+            { de: 9, type: 'input', q: 'Đổi: 4,5 hm = ... m; 2 m³ = ... dm³; 1,5 tạ = ... kg; 45 phút = ... giờ', answer: '450, 2000, 150, 0,75' },
+            { de: 9, type: 'input', q: 'A và B cách nhau 90km. Gặp nhau sau 1h12p. Tính tổng vận tốc 2 xe (km/h).', answer: '75' },
+            { de: 9, type: 'input', q: 'Tìm y biết: y × 4 + y × 6 = 25', answer: '2,5' },
+
+            // DE 10
+            { de: 10, type: 'choice', q: 'Số 45,67 thay đổi thế nào nếu dời dấu phẩy sang phải một hàng?', options: ['Tăng 10 lần', 'Giảm 10 lần', 'Không đổi'], answer: 'Tăng 10 lần' },
+            { de: 10, type: 'input', q: 'Số tự nhiên n lớn nhất sao cho n < 5,2 là?', answer: '5' },
+            { de: 10, type: 'input', q: 'Viết phân số 1/4 dưới dạng tỉ số phần trăm (%)', answer: '25' },
+            { de: 10, type: 'input', q: 'Hình thang đáy lớn 15cm, bé kém lớn 5cm, cao 8cm. Diện tích là (cm²)?', answer: '100' },
+            { de: 10, type: 'input', q: '78,5 × 1,4 = ?', answer: '109,9' },
+            { de: 10, type: 'input', q: '12,6 : 0,28 = ?', answer: '45' },
+            { de: 10, type: 'input', q: 'Tìm x: x - 12,5 = 45,6 : 2', answer: '35,3' },
+            { de: 10, type: 'input', q: 'Dây thép uốn thành bông hoa 4 cánh (mỗi cánh nửa hình tròn r=2cm). Độ dài dây là bao nhiêu cm?', answer: '25,12' },
+            { de: 10, type: 'input', q: 'Viên gạch 20cm x 10cm x 5cm. Thể tích là (cm³)?', answer: '1000' },
+            { de: 10, type: 'input', q: 'Tìm 2 số biết thương là 3 và hiệu là 24. (Số lớn, số bé)', answer: '36, 12' }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let answered = false;
+
+        function startGame() {
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('game-screen').classList.remove('hidden');
+            showQuestion();
+        }
+
+        function showQuestion() {
+            answered = false;
+            const q = questionBank[currentQuestionIndex];
+            
+            // Update UI
+            document.getElementById('current-de').innerText = `ĐỀ SỐ ${q.de}`;
+            document.getElementById('q-index').innerText = currentQuestionIndex + 1;
+            document.getElementById('q-total').innerText = questionBank.length;
+            document.getElementById('question-text').innerText = q.q;
+            document.getElementById('score').innerText = score;
+            
+            // Progress
+            const progress = ((currentQuestionIndex) / questionBank.length) * 100;
+            document.getElementById('progress-fill').style.width = `${progress}%`;
+
+            // Clear containers
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+            document.getElementById('feedback-container').className = 'hidden mt-6 p-4 rounded-xl feedback-pop';
+            document.getElementById('next-btn').classList.add('hidden');
+            document.getElementById('submit-input-btn').classList.add('hidden');
+
+            if (q.type === 'choice') {
+                q.options.forEach(opt => {
+                    const btn = document.createElement('button');
+                    btn.className = 'btn-choice w-full text-left p-4 rounded-xl font-medium bg-white hover:shadow-md';
+                    btn.innerText = opt;
+                    btn.onclick = () => checkAnswer(opt, btn);
+                    container.appendChild(btn);
+                });
+            } else {
+                const input = document.createElement('input');
+                input.type = 'text';
+                input.placeholder = 'Nhập đáp án của con vào đây...';
+                input.id = 'user-input';
+                container.appendChild(input);
+                
+                const submitBtn = document.getElementById('submit-input-btn');
+                submitBtn.classList.remove('hidden');
+                submitBtn.onclick = () => {
+                    if (!answered) checkAnswer(input.value.trim());
+                };
+                
+                // Allow Enter key
+                input.onkeypress = (e) => {
+                    if (e.key === 'Enter') submitBtn.click();
+                };
+            }
+        }
+
+        function checkAnswer(userVal, element = null) {
+            if (answered) return;
+            answered = true;
+
+            const q = questionBank[currentQuestionIndex];
+            const isCorrect = userVal.toString().toLowerCase().replace(/\s/g, '') === q.answer.toString().toLowerCase().replace(/\s/g, '');
+
+            // Feedback UI
+            const feedback = document.getElementById('feedback-container');
+            const msg = document.getElementById('feedback-msg');
+            const ansText = document.getElementById('feedback-answer');
+            
+            feedback.classList.remove('hidden');
+            if (isCorrect) {
+                score += 10;
+                msg.innerText = "Chính xác! Giỏi lắm con! 🌟";
+                msg.className = "text-green-600 font-bold text-lg mb-1";
+                feedback.classList.add('bg-green-50');
+                if (element) element.classList.add('correct');
+            } else {
+                msg.innerText = "Chưa đúng rồi, cố gắng lên nhé! 💪";
+                msg.className = "text-red-600 font-bold text-lg mb-1";
+                feedback.classList.add('bg-red-50');
+                if (element) element.classList.add('wrong');
+            }
+
+            ansText.innerHTML = `Đáp án đúng là: <strong>${q.answer}</strong>`;
+            
+            document.getElementById('score').innerText = score;
+            document.getElementById('next-btn').classList.remove('hidden');
+            document.getElementById('submit-input-btn').classList.add('hidden');
+            
+            if (document.getElementById('user-input')) {
+                document.getElementById('user-input').disabled = true;
+            }
+        }
+
+        document.getElementById('next-btn').onclick = () => {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < questionBank.length) {
+                showQuestion();
+            } else {
+                showEndScreen();
+            }
+        };
+
+        function showEndScreen() {
+            document.getElementById('game-screen').classList.add('hidden');
+            document.getElementById('end-screen').classList.remove('hidden');
+            document.getElementById('final-score').innerText = score;
+            
+            // Final Progress Fill
+            document.getElementById('progress-fill').style.width = `100%`;
+        }
+
+        // Initialize tooltips/pre-checks if needed
+        window.onload = () => {
+            console.log("Game Loaded - Ready for 10 Sets of Questions");
+        };
+    </script>
+</body>
+</html>
